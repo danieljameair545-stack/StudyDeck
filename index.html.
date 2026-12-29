@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyDeck</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101827;
+      color: white;
+      text-align: center;
+    }
+
+    header {
+      padding: 25px 15px;
+      background: #17243a;
+    }
+
+    h1 {
+      margin: 0;
+      color: #69a9ff;
+      font-size: 32px;
+    }
+
+    header p {
+      color: #cbd5e1;
+    }
+
+    main {
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: #1c2b43;
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 12px;
+    }
+
+    button {
+      background: #3985ee;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin: 6px;
+    }
+
+    button:hover {
+      background: #2563c7;
+    }
+
+    .cash {
+      background: #16a34a;
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 8px;
+      color: white;
+      text-decoration: none;
+      margin-top: 10px;
+    }
+
+    #question {
+      font-size: 20px;
+      margin: 20px 0;
+    }
+
+    #message {
+      color: #93c5fd;
+      min-height: 24px;
+    }
+
+    footer {
+      padding: 25px;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>StudyDeck</h1>
+    <p>Learn. Practice. Improve.</p>
+    <p>Created by Jameair Daniel</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>Choose a subject</h2>
+      <button onclick="startSubject('Accounting')">Accounting</button>
+      <button onclick="startSubject('Medical Studies')">Medical Studies</button>
+      <button onclick="startSubject('Engineering')">Engineering</button>
+      <button onclick="startSubject('Psychology')">Psychology</button>
+    </div>
+
+    <div class="card">
+      <h2 id="subject">Welcome to StudyDeck</h2>
+      <p id="question">Choose a subject to begin practicing.</p>
+      <div id="answers"></div>
+      <p id="message"></p>
+      <p id="attempts">Free attempts: 4</p>
+    </div>
+
+    <div class="card">
+      <h2>Support StudyDeck</h2>
+      <p>Enjoying the study experience? You can support the creator.</p>
+      <a class="cash"
+         href="https://cash.app/$JameairDaniel1"
+         target="_blank">
+        Support on Cash App
+      </a>
+      <p><small>Payments are voluntary support. They do not automatically unlock paid features.</small></p>
+    </div>
+  </main>
+
+  <footer>
+    © 2026 StudyDeck | Created by Jameair Daniel
+  </footer>
+
+  <script>
+    const questions = {
+      "Accounting": [
+        {
+          q: "What is an asset?",
+          a: ["Something a business owns", "A business expense", "Money owed"],
+          correct: 0
+        },
+        {
+          q: "What is revenue?",
+          a: ["Money earned from business activities", "A loan", "An expense"],
+          correct: 0
+        }
+      ],
+
+      "Medical Studies": [
+        {
+          q: "What organ pumps blood through the body?",
+          a: ["Lungs", "Heart", "Kidneys"],
+          correct: 1
+        },
+        {
+          q: "What do red blood cells carry?",
+          a: ["Oxygen", "Food", "Water"],
+          correct: 0
+        }
+      ],
+
+      "Engineering": [
+        {
+          q: "What is force measured in?",
+          a: ["Meters", "Newtons", "Liters"],
+          correct: 1
+        },
+        {
+          q: "What does a circuit need to work?",
+          a: ["A complete path", "An open gap", "No energy source"],
+          correct: 0
+        }
+      ],
+
+      "Psychology": [
+        {
+          q: "What does psychology study?",
+          a: ["Weather", "Behavior and mental processes", "Chemistry"],
+          correct: 1
+        },
+        {
+          q: "What is memory?",
+          a: ["The ability to store and retrieve information", "A muscle", "A type of bone"],
+          correct: 0
+        }
+      ]
+    };
+
+    let attempts = 4;
+    let currentSubject = "";
+    let currentQuestion = 0;
+
+    function startSubject(subject) {
+      if (attempts <= 0) {
+        showLocked();
+        return;
+      }
+
+      currentSubject = subject;
+      currentQuestion = 0;
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const item = questions[currentSubject][currentQuestion];
+
+      document.getElementById("subject").textContent = currentSubject;
+      document.getElementById("question").textContent = item.q;
+      document.getElementById("message").textContent = "";
+
+      const answers = document.getElementById("answers");
+      answers.innerHTML = "";
+
+      item.a.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.textContent = answer;
+        button.onclick = () => checkAnswer(index);
+        answers.appendChild(button);
+      });
+
+      document.getElementById("attempts").textContent =
+        "Free attempts: " + attempts;
+    }
+
+    function checkAnswer(choice) {
+      if (attempts <= 0) {
+        showLocked();
+        return;
+      }
+
+      const item = questions[currentSubject][currentQuestion];
+      attempts--;
+
+      if (choice === item.correct) {
+        document.getElementById("message").textContent = "Correct!";
+      } else {
+        document.getElementById("message").textContent =
+          "Not quite. The correct answer is: " + item.a[item.correct];
+      }
+
+      document.getElementById("attempts").textContent =
+        "Free attempts: " + attempts;
+
+      document.getElementById("answers").innerHTML = "";
+
+      if (attempts > 0) {
+        const next = document.createElement("button");
+        next.textContent = "Next question";
+        next.onclick = () => {
+          currentQuestion =
+            (currentQuestion + 1) % questions[currentSubject].length;
+          showQuestion();
+        };
+        document.getElementById("answers").appendChild(next);
+      } else {
+        showLocked();
+      }
+    }
+
+    function showLocked() {
+      document.getElementById("subject").textContent = "Free attempts used";
+      document.getElementById("question").textContent =
+        "You've used your four free attempts. Support StudyDeck if you'd like.";
+      document.getElementById("answers").innerHTML = "";
+      document.getElementById("message").textContent =
+        "Cash App support does not currently unlock additional attempts.";
+      document.getElementById("attempts").textContent = "Free attempts: 0";
+    }
+  </script>
+
+</body>
+</html>
